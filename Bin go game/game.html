@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Trash Sorting Game</title>
+  <link href="https://fonts.googleapis.com/css2?family=Freckle+Face&family=Poppins&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #fdfcf8;
+      padding: 20px;
+      color: #2e7d32;
+    }
+
+    h2 {
+      font-family: 'Freckle Face', cursive;
+      font-size: 2rem;
+      text-align: center;
+      margin-bottom: 10px;
+      color: #33691e;
+    }
+
+    p {
+      text-align: center;
+      font-size: 1rem;
+      margin-bottom: 20px;
+    }
+
+    .game-wrapper {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 4px 4px 10px rgba(0,0,0,0.1);
+      max-width: 800px;
+      margin: auto;
+    }
+
+    .game-area {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+
+    .item {
+      font-size: 2.5rem;
+      cursor: grab;
+      padding: 10px;
+      border-radius: 12px;
+      background: #e8f5e9;
+      transition: transform 0.2s;
+    }
+
+    .item:hover {
+      transform: scale(1.2);
+    }
+
+    .bin {
+      width: 100px;
+      height: 100px;
+      border: 3px dashed #888;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      border-radius: 16px;
+      text-align: center;
+      transition: 0.3s;
+    }
+
+    .green { background: #dcedc8; color: #33691e; }
+    .blue { background: #bbdefb; color: #0d47a1; }
+    .red { background: #ffcdd2; color: #b71c1c; }
+    .yellow { background: #fff9c4; color: #f57f17; }
+
+    #score {
+      text-align: center;
+      font-weight: bold;
+      margin-top: 15px;
+      font-size: 1.1rem;
+    }
+
+    #badge {
+      text-align: center;
+      font-size: 1.2rem;
+      margin-top: 10px;
+      color: #8e24aa;
+      font-weight: bold;
+    }
+
+    #popup {
+      display: none;
+      position: fixed;
+      top: 30%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #fff;
+      border: 2px solid #888;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      z-index: 1000;
+      max-width: 300px;
+      text-align: center;
+    }
+
+    #popup button {
+      margin-top: 10px;
+      padding: 6px 12px;
+      background: #4caf50;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-wrapper">
+    <h2>🎮 Bin Go Game</h2>
+    <p>Drag the trash item to the correct bin!</p>
+
+    <div class="game-area" id="item-container"></div>
+    <div class="game-area">
+      <div class="bin green" data-accept="green">Wet Waste</div>
+      <div class="bin blue" data-accept="blue">Dry Waste</div>
+      <div class="bin red" data-accept="red">Hazardous</div>
+      <div class="bin yellow" data-accept="yellow">Non-Recyclable</div>
+    </div>
+
+    <div id="score">Score: 0</div>
+    <div id="badge"></div>
+  </div>
+
+  <div id="popup">
+    <div id="popup-message"></div>
+    <button onclick="closePopup()">Got it</button>
+  </div>
+
+  <script>
+    let score = 0;
+    const badges = [
+      "Eco Newbie 🐣",
+      "Green Genius 🌱",
+      "Trash Tycoon 💼",
+      "Waste Wizard ✨",
+      "Recycling Rockstar 🎸"
+    ];
+
+    const itemsList = [
+      { id: "banana", emoji: "🍌", bin: "green", explanation: "Banana peels go in Wet Waste." },
+      { id: "apple", emoji: "🍎", bin: "green", explanation: "Apple cores go in Wet Waste." },
+      { id: "bottle", emoji: "🧴", bin: "blue", explanation: "Plastic bottles go in Dry Waste." },
+      { id: "cup", emoji: "🥤", bin: "blue", explanation: "Plastic cups go in Dry Waste." },
+      { id: "toy", emoji: "🧸", bin: "red", explanation: "Broken toys are Hazardous Waste." },
+      { id: "battery", emoji: "🔋", bin: "red", explanation: "Batteries are Hazardous Waste." },
+      { id: "cardboard", emoji: "📦", bin: "yellow", explanation: "Soiled cardboard belongs in Non-Recyclable." },
+      { id: "tissue", emoji: "🧻", bin: "yellow", explanation: "Used tissues go in Non-Recyclable." }
+    ];
+
+    const itemContainer = document.getElementById("item-container");
+    const bins = document.querySelectorAll(".bin");
+    const scoreBox = document.getElementById("score");
+    const badgeBox = document.getElementById("badge");
+    const popup = document.getElementById("popup");
+    const popupMsg = document.getElementById("popup-message");
+
+    function closePopup() {
+      popup.style.display = "none";
+    }
+
+    function loadRoundItems() {
+      itemContainer.innerHTML = "";
+      const selectedItems = itemsList.sort(() => 0.5 - Math.random()).slice(0, 5);
+      selectedItems.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "item";
+        div.id = item.id;
+        div.draggable = true;
+        div.innerText = item.emoji;
+        div.dataset.bin = item.bin;
+        div.dataset.explanation = item.explanation;
+
+        div.addEventListener("dragstart", e => {
+          e.dataTransfer.setData("text/plain", item.id);
+        });
+
+        itemContainer.appendChild(div);
+      });
+    }
+
+    bins.forEach(bin => {
+      bin.addEventListener("dragover", e => e.preventDefault());
+
+      bin.addEventListener("drop", e => {
+        e.preventDefault();
+        const droppedId = e.dataTransfer.getData("text/plain");
+        const itemEl = document.getElementById(droppedId);
+        const itemBin = itemEl.dataset.bin;
+        const explanation = itemEl.dataset.explanation;
+        const accepted = bin.getAttribute("data-accept");
+
+        if (itemBin === accepted) {
+          score++;
+          itemEl.style.display = "none";
+          scoreBox.innerText = `Score: ${score}`;
+
+          if (score % 10 === 0) {
+            const badgeIndex = Math.floor(score / 10) - 1;
+            if (badges[badgeIndex]) {
+              badgeBox.innerText = `🏅 ${badges[badgeIndex]} Unlocked!`;
+            }
+          }
+
+          const remainingItems = document.querySelectorAll(".item:not([style*='display: none'])");
+          if (remainingItems.length === 0) {
+            setTimeout(loadRoundItems, 1000);
+          }
+        } else {
+          popupMsg.innerText = explanation || "Wrong bin! Try again.";
+          popup.style.display = "block";
+        }
+      });
+    });
+
+    loadRoundItems();
+  </script>
+</body>
+</html>

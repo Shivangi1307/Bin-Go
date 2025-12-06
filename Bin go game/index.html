@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bin Go</title>
+  <link href="https://fonts.googleapis.com/css2?family=Freckle+Face&family=Unbounded&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Unbounded', sans-serif;
+      background-color: #DBE7E1;
+      padding: 30px;
+    }
+
+    .logo {
+      font-family: 'Freckle Face', cursive;
+      font-size: 3rem;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .main-container {
+      display: flex;
+      gap: 30px;
+      justify-content: space-between;
+    }
+
+    .left-column {
+      width: 45%;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .upload-box {
+      width: 100%;
+      height: 200px;
+      border: 5px dashed black;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      text-align: center;
+      background: #fefefe;
+    }
+
+    .scan-button {
+      height: 60px;
+      font-size: 1.2rem;
+      background-color: #33691e;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .info-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .card {
+      background-color: #ffffff;
+      border-radius: 10px;
+      padding: 15px;
+      box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+      font-size: 1rem;
+    }
+
+    .right-column {
+      width: 50%;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 4px 4px 10px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="logo">🌍 Bin Go</div>
+
+  <div class="main-container">
+    <!-- Left Column -->
+    <div class="left-column">
+      <div class="upload-box">
+        Drag or Click to Upload
+      </div>
+      <button class="scan-button">Scan Now</button>
+
+      <div class="info-cards">
+        <div class="card">
+          <strong>What is Trash Segregation?</strong><br>
+          Separating waste into categories like wet, dry, recyclable & hazardous for safe disposal.
+        </div>
+        <div class="card">
+          <strong>Why Does It Matter?</strong><br>
+          It protects the environment, improves recycling, and reduces health hazards.
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column -->
+    <div class="right-column">
+      <iframe src="game.html"></iframe>
+    </div>
+  </div>
+</body>
+</html>
